@@ -10,6 +10,7 @@ const CACHE_SECONDS = 300;
 // @ts-ignore
 export default async (req, res) => {
   const mode = req.query.theme === "light" ? "light" : "dark";
+  const compact = req.query.layout === "compact";
   res.setHeader("Content-Type", "image/svg+xml");
   try {
     const stats = await fetchProfile(LOGIN, process.env.PAT_1 ?? "");
@@ -17,7 +18,7 @@ export default async (req, res) => {
       "Cache-Control",
       `public, max-age=${CACHE_SECONDS}, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=86400`,
     );
-    return res.send(renderProfilePanel(stats, mode));
+    return res.send(renderProfilePanel(stats, mode, compact));
   } catch (err) {
     res.setHeader("Cache-Control", "no-store");
     const message = err instanceof Error ? err.message : "Unknown error";

@@ -88,8 +88,9 @@ const niceMax = (v) => {
 /**
  * @param {ReturnType<typeof import("../fetchers/profile.js").summarize>} s
  * @param {"dark" | "light"} mode
+ * @param {boolean} [compact] KPIs and the weekly trend only, without the languages and rhythm row.
  */
-export const renderProfilePanel = (s, mode) => {
+export const renderProfilePanel = (s, mode, compact = false) => {
   const t = THEMES[mode] ?? THEMES.dark;
   const colW = (W - 2 * PAD) / 4;
 
@@ -250,19 +251,21 @@ export const renderProfilePanel = (s, mode) => {
       .pulse { animation: none !important; opacity: 0 !important; }
     }`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" role="img" aria-label="${fmt(s.total)} contributions in the last year">
+  const h = compact ? cy1 + 64 : H;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" fill="none" role="img" aria-label="${fmt(s.total)} contributions in the last year">
   <style>${css}</style>
   <defs>
     <linearGradient id="number" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#fff"/><stop offset="1" stop-color="#a9adb8"/></linearGradient>
     <linearGradient id="area" x1="0" y1="${cy0}" x2="0" y2="${cy1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${t.accent}" stop-opacity=".26"/><stop offset="1" stop-color="${t.accent}" stop-opacity="0"/></linearGradient>
     <radialGradient id="spill" gradientUnits="userSpaceOnUse" cx="960" cy="-60" r="620"><stop offset="0" stop-color="#e3b26b" stop-opacity=".16"/><stop offset=".35" stop-color="#2a3a52" stop-opacity=".35"/><stop offset="1" stop-color="#16202c" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="28" fill="${t.panel}" stroke="${t.border}"/>
-  ${t.spill ? `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="27" fill="url(#spill)"/>${STARS}` : ""}
+  <rect x=".5" y=".5" width="${W - 1}" height="${h - 1}" rx="28" fill="${t.panel}" stroke="${t.border}"/>
+  ${t.spill ? `<rect x="1" y="1" width="${W - 2}" height="${h - 2}" rx="27" fill="url(#spill)"/>${compact ? "" : STARS}` : ""}
   <g class="rise">${header}</g>
   ${kpiSvg}
   <g class="rise" style="animation-delay:.35s">${trend}</g>
-  ${languages}
-  ${rhythm}
+  ${compact ? "" : `${languages}
+  ${rhythm}`}
 </svg>`;
 };
